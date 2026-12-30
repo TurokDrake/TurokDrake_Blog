@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width" />
 
   <title>[数学]表示缩放的矩阵——表示缩放的矩阵长什么样</title>
-  <link href="../styles/article.css" rel="stylesheet" />
+  <link href="../../../styles/article.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
@@ -23,8 +23,8 @@
     <div class="middle">
       <article class="article">
         <nav class="article-navigation" aria-label="页面导航">
-          <a href="../index.html">返回主页</a>
-          <a href="../post.html">返回文章目录</a>
+          <a href="../../../index.html">返回主页</a>
+          <a href="../../../post.html">返回文章目录</a>
         </nav>
         <header class="article-header">
           <p class="article-label">博客文章</p>
@@ -43,7 +43,7 @@
           <p>
             笔者在阅读完《3D数学基础：图形学与游戏开发》关于表示缩放、反射和投影的矩阵后，印象十分深刻。为什么印象深呢？——因为这三种均为线性变换（当然，我前面的文章谈到的旋转也是线性变换），而且这三种变换其实在某种意义上都是<b>缩放</b>！关于具体内容，且看下文……
           </p>
-          <p>在<a href="https://turokfang.top/posts/12Oct2026.html" target="_blank">理解“矩阵是用来描述空间变换的”</a>一文中，有关于“矩阵是如何描述空间变换的”的讨论，在<a href="https://turokfang.top/posts/22Oct2026.html" target="_blank">旋转矩阵</a>一文中，有关于找到“旋转矩阵”的讨论。如果阅读了这两篇文章，再阅读这一篇文章，便会触类旁通。我会在讨论的过程中给出一些草图，虽然草了些，但是希望能有帮助 :)</p>
+          <p>在<a href="https://turokfang.top/posts/2026/Oct/2026Oct12.html" target="_blank">理解“矩阵是用来描述空间变换的”</a>一文中，有关于“矩阵是如何描述空间变换的”的讨论，在<a href="https://turokfang.top/posts/2026/Oct/2026Oct22.html" target="_blank">旋转矩阵</a>一文中，有关于找到“旋转矩阵”的讨论。如果阅读了这两篇文章，再阅读这一篇文章，便会触类旁通。我会在讨论的过程中给出一些草图，虽然草了些，但是希望能有帮助 :)</p>
 
           <blockquote>笔者可能在文中出现一些没有发现的错误，如有错误，可以联系我的邮箱turokdrake@outlook.com</blockquote>
 
@@ -72,7 +72,7 @@
           <hr/>
 
           <h2>二、表示沿任意轴缩放的矩阵</h2>
-          <p>二维平面中，假设我们已知 \(\vec{v}\) 沿着 轴 \(\vec{n}\) 缩放 \(k\) 倍得到了新的矢量 \(\vec{v'}\)。我们在寻找一个表示缩放的矩阵。如果你阅读过<a href="https://turokfang.top/posts/22Oct2026.html" target="_blank">旋转矩阵</a>一文，你应该知道我会采用什么样的方法。</p>
+          <p>二维平面中，假设我们已知 \(\vec{v}\) 沿着 轴 \(\vec{n}\) 缩放 \(k\) 倍得到了新的矢量 \(\vec{v'}\)。我们在寻找一个表示缩放的矩阵。如果你阅读过<a href="https://turokfang.top/posts/2026/Oct/2026Oct22.html" target="_blank">旋转矩阵</a>一文，你应该知道我会采用什么样的方法。</p>
           <blockquote>注意：为了方便处理，我用单位矢量 \(\vec{n}\) 表示轴，这意味着这个矢量的模长为1.</blockquote>
           <p>思路如下：</p>
           <ol>
