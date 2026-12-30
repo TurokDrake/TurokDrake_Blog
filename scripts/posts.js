@@ -1,6 +1,7 @@
 let posts = [];
 const postsPerPage = 5;
 const searchInput = document.querySelector("#post-search");
+const categorySelect = document.querySelector("#post-category");
 const postList = document.querySelector("#post-list");
 const postSummary = document.querySelector("#post-summary");
 const pageNumbers = document.querySelector("#page-numbers");
@@ -11,16 +12,26 @@ let currentPage = 1;
 
 function getFilteredPosts() {
   const keyword = searchInput.value.trim().toLowerCase();
-
-  if (!keyword) {
-    return posts;
-  }
+  const category = categorySelect.value;
 
   return posts.filter((post) => {
+    const matchesCategory = category === "all" || post.tags.includes(category);
     const searchableText = [post.title, post.date, ...post.tags]
       .join(" ")
       .toLowerCase();
-    return searchableText.includes(keyword);
+    return matchesCategory && searchableText.includes(keyword);
+  });
+}
+
+function renderCategories() {
+  const categories = [...new Set(posts.flatMap((post) => post.tags))]
+    .sort((first, second) => first.localeCompare(second, "zh-CN"));
+
+  categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categorySelect.append(option);
   });
 }
 
@@ -58,7 +69,8 @@ function renderPosts() {
     });
   }
 
-  postSummary.textContent = `共 ${filteredPosts.length} 篇文章${searchInput.value.trim() ? "（已筛选）" : ""}`;
+  const hasFilters = searchInput.value.trim() || categorySelect.value !== "all";
+  postSummary.textContent = `共 ${filteredPosts.length} 篇文章${hasFilters ? "（已筛选）" : ""}`;
   renderPagination(totalPages);
 }
 
@@ -102,6 +114,11 @@ searchInput.addEventListener("input", () => {
   renderPosts();
 });
 
+categorySelect.addEventListener("change", () => {
+  currentPage = 1;
+  renderPosts();
+});
+
 previousPage.addEventListener("click", () => {
   if (currentPage > 1) {
     currentPage -= 1;
@@ -126,6 +143,7 @@ fetch("data/posts.json")
   })
   .then((postData) => {
     posts = postData;
+    renderCategories();
     renderPosts();
   })
   .catch((error) => {

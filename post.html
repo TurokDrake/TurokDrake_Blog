@@ -20,12 +20,24 @@
     <div class="middle">
       <h1>文章</h1>
 
+      <nav class="page-navigation" aria-label="页面导航">
+        <a href="index.html">返回主页</a>
+      </nav>
+
       <hr />
 
       <section class="post-browser" aria-label="文章目录">
         <div class="post-toolbar">
-          <label for="post-search">搜索文章</label>
-          <input id="post-search" type="search" placeholder="输入标题或关键词" autocomplete="off" />
+          <div class="post-filter">
+            <label for="post-search">搜索文章</label>
+            <input id="post-search" type="search" placeholder="输入标题或关键词" autocomplete="off" />
+          </div>
+          <div class="post-filter">
+            <label for="post-category">按标签分类</label>
+            <select id="post-category">
+              <option value="all">全部分类</option>
+            </select>
+          </div>
         </div>
 
         <p id="post-summary" class="post-summary" aria-live="polite"></p>
