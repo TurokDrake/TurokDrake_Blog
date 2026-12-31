@@ -162,20 +162,124 @@ a:focus
 }
 
 .article-content code {
-    padding: 2px 5px;
-    background: #fff;
-    font-family: Consolas, monospace;
+   font-family: Consolas, "Courier New", monospace;
+}
+
+.article-content :not(pre) > code {
+   margin: 0 2px;
+   padding: 2px 6px;
+   border: 1px solid #c9d0d6;
+   border-radius: 5px;
+   background: #eef2f5;
+   color: #c7254e;
+   font-size: 0.9em;
+   line-height: 1.35;
+   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+   overflow-wrap: anywhere;
 }
 
 .article-content pre {
-    overflow-x: auto;
-    padding: 16px;
-    border: 3px solid #000;
-    background: #fff;
+   position: relative;
+   overflow-x: auto;
+   margin: 24px 0;
+   padding: 18px 20px;
+   border: 1px solid #30363d;
+   border-radius: 8px;
+   background: #24292f;
+   color: #e6edf3;
+   box-shadow: 0 8px 24px rgba(27, 31, 35, 0.12);
+   tab-size: 4;
 }
 
 .article-content pre code {
-    padding: 0;
+   display: block;
+   min-width: max-content;
+   padding: 0;
+   border: 0;
+   background: transparent;
+   color: inherit;
+   font-size: 15px;
+   line-height: 1.65;
+   white-space: pre;
+}
+
+.article-content pre code.hljs {
+   background: transparent;
+}
+
+.article-content pre::-webkit-scrollbar {
+   height: 10px;
+}
+
+.article-content pre::-webkit-scrollbar-track {
+   background: #1b1f23;
+   border-radius: 0 0 8px 8px;
+}
+
+.article-content pre::-webkit-scrollbar-thumb {
+   background: #57606a;
+   border-radius: 8px;
+}
+
+.article-content .hljs-comment,
+.article-content .hljs-quote {
+   color: #8b949e;
+   font-style: italic;
+}
+
+.article-content .hljs-keyword,
+.article-content .hljs-selector-tag,
+.article-content .hljs-built_in,
+.article-content .hljs-type,
+.article-content .hljs-literal {
+   color: #ff7b72;
+}
+
+.article-content .hljs-title,
+.article-content .hljs-title.class_,
+.article-content .hljs-title.function_,
+.article-content .hljs-section,
+.article-content .hljs-selector-id,
+.article-content .hljs-selector-class {
+   color: #d2a8ff;
+}
+
+.article-content .hljs-string,
+.article-content .hljs-regexp,
+.article-content .hljs-symbol,
+.article-content .hljs-bullet,
+.article-content .hljs-attribute,
+.article-content .hljs-template-tag,
+.article-content .hljs-template-variable {
+   color: #a5d6ff;
+}
+
+.article-content .hljs-number,
+.article-content .hljs-meta,
+.article-content .hljs-tag,
+.article-content .hljs-name,
+.article-content .hljs-variable,
+.article-content .hljs-params {
+   color: #79c0ff;
+}
+
+.article-content .hljs-attr,
+.article-content .hljs-property,
+.article-content .hljs-selector-pseudo,
+.article-content .hljs-addition {
+   color: #7ee787;
+}
+
+.article-content .hljs-deletion {
+   color: #ffa198;
+}
+
+.article-content .hljs-emphasis {
+   font-style: italic;
+}
+
+.article-content .hljs-strong {
+   font-weight: bold;
 }
 
 @media (max-width: 900px) {
