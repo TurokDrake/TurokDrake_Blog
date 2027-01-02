@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+
+  <title>XLua 访问 C# 的数组、列表和词典</title>
+  <link href="../../../styles/article.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="msvalidate.01" content="0B170310F1852A6D4B8F35FD1265F175" />
+  <meta name='description' content='TurokDrake的所有文章都以此为模板，在此基础上编写内容。'>
+</head>
+
+<body>
+  <div class="grid-layout">
+    <div class="left"></div>
+
+    <div class="middle">
+      <article class="article">
+        <nav class="article-navigation" aria-label="页面导航">
+          <a href="../index.html">返回主页</a>
+          <a href="../post.html">返回文章目录</a>
+        </nav>
+        <header class="article-header">
+          <p class="article-label">博客文章</p>
+          <h1>XLua 访问 C# 的数组、列表和词典</h1>
+          <p class="article-meta">
+            <time datetime="2027-01-02">2027-01-02</time>
+            <span aria-hidden="true">·</span>
+            <span>XLua</span>
+          </p>
+        </header>
+
+        <hr />
+
+        <div class="article-content">
+          <h2>前言</h2>
+          <p>本文将整理我学习 XLua 时关于如何访问数组、列表和字典的内容，涵盖了以下内容：
+            <br>
+            <b>1. 如何访问数组，以及如何在 Lua 中利用 XLua 框架实例化数组对象；
+                <br>
+            2. 如何访问列表，以及如何在 Lua 中利用 XLua 框架实例化列表对象；
+                <br>
+            3. 如何访问字典，以及如何在 Lua 中利用 XLua 框架实例化字典对象；
+            </b>
+            <br>
+            这是官方项目的链接：<a href="https://github.com/Tencent/xLua" target="_blank"
+                            rel="noopener noreferrer">Tencent/xLua</a>，读者可以访问该项目获取更多信息。
+            <br>
+                        <blockquote>
+                            在 Unity 中调用脚本，需要先创建一个 C# 脚本，在该脚本中使用 XLua 提供的方法创建 XLua 环境，再自定义 Loader，然后使用 <code>luaEnv.DoString("require('lua脚本名')")</code> 调用 Lua 脚本。
+                        </blockquote>
+            <br>
+            <p>为了能够方便测试，在 C# 侧声明了一个类，这个类有数组、列表和字典成员，代码如下：</p>
+            <pre><code class="language-csharp">
+public class Test
+{
+    public int[] arr = { 1, 2, 3, 4 };
+    public List &lt;string&gt; list = new List &lt;string&gt;();
+    public Dictionary&lt;string, int&gt; dic = new Dictionary&lt;string, int&gt;();
+}                
+            </code></pre>
+            <p>在 Lua 侧，开头先声明对该类的引用，以后直接简写。</p>
+            <pre><code class="language-lua">
+local Test = CS.Test; -- 别名
+local obj = Test(); -- 用于测试的对象
+            </code></pre>
+          </p>
+
+          <hr>
+
+          <h2>数组相关</h2>
+          <h3>访问已有的数组的相关操作</h3>
+          <p>
+            在 C# 中，数组的长度是一个属性，可以通过 <code>数组对象.Length</code> 访问。在 Lua 中，也可以这样访问，注意不能使用 Lua 中自带的 # 运算符，这个运算符是按照 Lua 的规则获取长度的，不是我们想要的结果。<b>要用属性获取长度。</b>下面这行代码演示如何输出数组的长度。
+            <pre><code class="language-lua">
+print("obj.arr.Length: " .. obj.arr.Length); -- 输出："obj.arr.Length: 4"                
+            </code></pre>
+            <p>
+                Lua 中访问元素的方式和 C# 一样，都用索引访问。遍历时也是一样的，虽然 Lua 的索引从 1 开始，但是访问的是 C# 的数组，索引从 0 开始。下面的例子演示了如何遍历数组并打印元素。
+            <pre><code class="language-lua">
+local str=""; -- 用于拼接打印信息的字符串
+-- 遍历数组
+for i=0,obj.arr.Length-1 do
+	str = str..obj.arr[i].."; "
+end
+print(str); -- 输出信息            
+            </code></pre>    
+            </p>
+            <hr>
+          </p>
+          
+          <h3>创建数组相关操作</h3>
+          <p>
+            C# 的数组本质上是一个 Array 对象， Array 类中有一个静态方法，可以创建一维数组。下面的代码演示了 Lua 中如何创建一个给定长度的一维数组。
+            <pre><code class = "language-lua">
+local arr=CS.System.Array.CreateInstance(typeof(CS.System.Int32),10);
+            </code></pre>
+            <p>通过数组索引访问元素就能赋值，相当于修改元素。数组相关操作是一样的。</p>
+            <hr>
+          </p>
+
+          <h2>列表相关</h2>
+          <h3>访问已有的列表相关操作</h3>
+          <p>
+            C# 中列表 List 是可变容量的数据结构，其长度可以通过属性 Count 获取。列表添加元素和移除元素均有对应的方法。在 Lua 中使用这些方法来执行对应的操作。
+            <br>
+            添加元素的方法如下：
+            <pre><code class = "language-lua">
+obj.list:Add(12); -- 添加一个元素，因为是空列表，所以这个元素是第 0 个元素
+print("list[0]: "..list[0]); -- 打印第 0 个元素
+print("list.Count: "..list.Count); -- 打印列表的长度
+            </code></pre>
+            <p>移除元素的方法如下：</p>
+            <pre><code class = "language-lua">
+list:RemoveAt(0); -- 该方法是移除指定索引的元素
+            </code></pre>
+            <p>遍历列表如下：</p>
+            <pre><code class = "language-lua">
+str="";
+for i=0,list.Count-1 do
+	str=str..list[i].."; "
+end
+print(str);
+            </code></pre>
+            <hr>
+          </p>
+
+          <h3>创建列表</h3>
+          <p>XLua 中提供了一个创建指定类型列表的方式：
+            <pre><code class = "language-lua">
+local List_String=CS.System.Collections.Generic.List(CS.System.String); -- List_String 是一个字符串列表类型，不是具体实例
+local list = List_String(); -- 这才是真正创建了一个列表实例
+            </code></pre>
+            <hr>
+          </p>
+
+          <h3>访问已有的字典</h3>
+          <p>
+            字典存储的是键值对，Lua 中应该如何使用字典呢？Lua 中的表和字典很像，不过 Lua 没有规定死键值对的类型。
+            <br>
+            添加元素：
+             <pre><code class = "language-lua">
+obj.dic:Add("Code1",1) -- 添加元素，"Code1" = 1
+            </code></pre>
+            <p>遍历字典：</p>
+            <pre><code class = "language-lua">
+for k,v in pairs(obj.dic) do
+	print(k,v)
+end
+            </code></pre>
+            <p>上面这样的遍历方式是 Lua 遍历表的方式，能够正常打印字典的键值对。<b>接下来有一个大坑，如果像下面这样，是访问不到元素的，得到的是 nil</b>。<code>print(dic["Code1"]) -- 打印的结果是 nil</code>
+            <br>
+            如果想设置元素，也无法设置。<code>dic["Code1"]=1 -- 这行代码报错，显示不存在这个 "Code1"</code>
+          </p>
+          <p>正确的方式是：</p>
+          </code></pre>
+            <p>遍历字典：</p>
+            <pre><code class = "language-lua">
+print(obj.dic:get_Item("Code1")); -- xlua 提供的 get_Item() 方法，根据键得元素
+obj.dic:set_Item("Code1",20); -- xlua 提供的 set_Item() 方法，设置元素
+print(obj.dic:get_Item("Code1"));
+print(obj.dic:TryGetValue("Code1")); -- C# 字典的方法，TryGetValue()
+            </code></pre>
+            <hr>
+          </p>
+          
+          <h3>创建字典</h3>
+          <pre><code class = "language-lua">
+local Dictionary = CS.System.Collections.Generic.Dictionary(CS.System.String,CS.System.Int32);
+local dic = Dictionary();
+            </code></pre>
+            <p>感谢你的阅读 :)</p>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="right"></div>
+  </div>
+
+
+
+</body>
+
+</html>
