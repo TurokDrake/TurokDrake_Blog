@@ -156,4 +156,10 @@
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
+    <url>
+        <loc>https://turokfang.top/posts/2027/Jan/2027Jan01.html</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
 </urlset>

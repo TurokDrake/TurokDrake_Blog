@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+
+    <title>[XLua]XLua调用C#的类和枚举</title>
+    <link href="../../../styles/article.css" rel="stylesheet" />
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="msvalidate.01" content="0B170310F1852A6D4B8F35FD1265F175" />
+    <meta name='description' content='本文介绍了使用 XLua 框架实现 Lua 访问 C# 的类和枚举的内容。'>
+</head>
+
+<body>
+    <div class="grid-layout">
+        <div class="left"></div>
+
+        <div class="middle">
+            <article class="article">
+                <nav class="article-navigation" aria-label="页面导航">
+                    <a href="../index.html">返回主页</a>
+                    <a href="../post.html">返回文章目录</a>
+                </nav>
+                <header class="article-header">
+                    <p class="article-label">博客文章</p>
+                    <h1>XLua 中调用 C# 的类和枚举</h1>
+                    <p class="article-meta">
+                        <time datetime="2027-01-01">2027-01-01</time>
+                        <span aria-hidden="true">·</span>
+                        <span>XLua</span>
+                    </p>
+                </header>
+
+                <hr />
+
+                <div class="article-content">
+                    <h2>前言</h2>
+                    <p>XLua 是腾讯的开源项目， Unity 开发者们不再局限于<b>纯 C# 开发</b>，使用 C# 和 Lua 共同完成项目开发。
+                        <br>
+                        Lua 是解释型语言，使用 Lua 开发游戏有一些好处，例如：平常编写完 C# 脚本还需要等待编辑器编译完脚本后才能开始调试，但是在 Lua 中写逻辑，就不需要编译。
+                        <br>
+                        本文记录我学习 XLua 的使用的过程，巩固我学习的内容。我的学习方式：视频教程 + 官方文档示例。
+                        <br>
+                        本文主要介绍的内容：XLua 中调用 C# 的类和枚举。如果你曾经学习过 Lua 语法，但是未曾使用过 XLua
+                        框架，那么你可以结合官方文档和本博客一起学习，当然，官方文档中的教程已经很通俗易懂，虽然简短，但戳中了要点。 XD
+                        <br>
+                        这是官方项目的链接：<a href="https://github.com/Tencent/xLua" target="_blank"
+                            rel="noopener noreferrer">Tencent/xLua</a>
+                    </p>
+                    <hr>
+                    <h2>XLua 中调用类</h2>
+                    <p>访问类的方式：<code>CS.namespace.className</code>。
+                        <br>
+                        namespace 是类所在的命名空间名字，className 是类名。如果这个类不在命名空间里，就直接 <code>
+                    CS.className
+                </code> 即可。
+                        <br>
+                        如果这个类是一个内部类，就要把类的关系写完整，类似 <code>CS.namespace.exterialClass.innerClass</code>。exterialClass
+                        是外部类的名称，innerClass 是内部类的名称。
+                        <br>
+                        访问类要把类的“路径”写完整！
+                        <br>
+                        下面是一个例子，在 lua 脚本中用一个变量存了一个类，方便以后实例化这个类的对象、调用类的静态方法。
+                    <pre><code class="language-lua">
+local GameObject = CS.UnityEngine.GameObject; -- 存这个类，相当于写了一个别名
+GameObject.Find('helloworld'); -- 调用类的静态方法，直接用 . 运算符
+                    </code></pre>
+                    <br>
+                    <p><b>官方文档中也建议用一个变量存一个类，方便使用，以后就不用写全名了。</b></p>
+                    <hr>
+                    </p>
+
+                    <p>实例化类的对象，方式: <code>local 对象名 = 类型名()</code>，下面的例子是实例化了一个 GameObject 到场景中。
+                    <pre><code class="language-lua">
+local obj = CS.UnityEngine.GameObject(); -- 调用无参构造函数实例化了一个 GameObject 对象到场景中
+local objWithName = CS.UnityEngine.GameObject("ObjWithName"); -- 调用有参构造函数实例化类的对象
+                    </code></pre>
+                    <hr>
+                    </p>
+
+                    <p>调用静态方法跟 C# 一样，调用成员方法需要<b>调用方法的对象作为第一个参数传入，或者使用冒号语法糖，后者也是推荐的做法</b>。
+                    <br>
+                    下面的例子分别展示了如何调用静态方法和成员方法。
+                    <pre><code class="language-lua">
+local GameObject = CS.UnityEngine.GameObject; -- 声明别名，方便调用
+local Vector3 = CS.UnityEngine.Vector3; -- 声明别名，方便调用
+
+local foundObj = GameObject.Find("foundObj"); -- 调用静态方法，在场景中寻找指定名称的对象
+
+local obj = GameObject(); -- 实例化一个对象，用来测试成员方法的调用
+obj.transform: Translate(Vector3(1,1,1)); -- 使用冒号语法糖调用成员方法，移动到(1,1,1)处
+obj.transform.Translate(obj.transform, Vector3(10,10,10)); -- 将对象作为第一个参数传入以调用成员方法
+                    </code></pre>
+                    <hr>
+                    </p>
+
+                    <p>Unity 中，继承了 MonoBehaviour 的类不能 new()，如果需要将脚本挂载到对象上，应该使用 <code>AddComponent()</code> 方法，但是 Lua 中是<b>无法直接调用这样的泛型方法</b>的，因此我们可以使用另一个重载 <code>AddComponent(Type componentType)</code>。另一个问题来了，如何获取类型？
+                    <br>
+                    在 Lua 中的 <code>type</code> 只能获取 Lua 的数据类型，但是 XLua 提供了一个 <code>typeof()</code> 方法，该方法能返回一个类型。下面的例子中演示了如何为场景对象添加组件。
+                    <pre><code class="language=lua">
+local GameObject = CS.UnityEngine.GameObject; -- 声明别名，方便调用
+local CustomClass = CS.CustomClass; -- 自定义的继承了 MonoBehaviour 的类
+
+local objTest = GameObject("Test"); -- 用于测试的对象
+
+objTest:AddComponent(typeof(CustomClass)) -- 添加了 CustomClass 组件
+                    </code></pre>
+                    <hr>
+                    </p>
+
+                    <h2>XLua 中调用枚举</h2>
+                    <p>C# 中调用枚举和调用类是同样的套路。我会介绍如何调用枚举，字符串、数值转枚举的操作。
+                        <br>
+                        首先，我将介绍枚举的调用，下面的例子演示了调用枚举以创建一个立方体对象。
+                        <pre><code class="language-lua">
+local GameObject = CS.UnityEngine.GameObject; -- 别名
+local PrimitiveType=CS.UnityEngine.PrimitiveType; -- 别名， PrimitiveType 是一个枚举类型
+
+local obj =GameObject.CreatePrimitive(PrimitiveType.Cube); -- 创建了一个立方体对象
+                        </code></pre>
+                        <br>
+                        <p>接下来，我将介绍自定义枚举的调用以及字符串、数值转枚举的操作。我在 C# 侧声明了一个枚举类型 E_State ，如下。</p>
+                        <pre><code class="language-csharp">
+public enum E_State
+{
+    Idle, // 0
+    Run, // 1
+    Attack // 2
+}
+                        </code></pre>
+                        <p>下面的例子演示了如何在 Lua 中将字符串或数值转枚举。</p>
+                        <pre><code class ="language-lua">
+local E_State=CS.E_State; -- 别名
+local idle = E_State.Idle; -- 声明枚举类型变量   
+
+local run = E_State.__CastFrom(1); -- 数值转枚举，得到的是 Run
+local attack = E_State.__CastFrom('Attack'); -- 字符串转枚举，得到的是 Attack
+                        </code></pre>
+                    </p>
+
+                    <p>感谢你的阅读 :)</p>
+                </div>
+            </article>
+
+        </div>
+
+        <div class="right"></div>
+    </div>
+
+
+
+</body>
+
+</html>
